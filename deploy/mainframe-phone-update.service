@@ -1,0 +1,16 @@
+[Unit]
+Description=Update the Mainframe phone view to the newest build
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=mainframe-phone
+Group=mainframe-phone
+ExecStart=/usr/local/bin/mainframe-phone-update
+# It only needs its own folder.
+ProtectSystem=strict
+ReadWritePaths=/var/www/mainframe-phone
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true

@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# Switches the phone view to the newest build, if there is one. Run every two
+# minutes by mainframe-phone-update.timer (see deploy/phone/setup.sh).
+#
+# Builds come from the `site/` folder of the `phone-site` branch of the public
+# repo MCMXCVI-2/reminder-installer, which CI replaces on every push to main.
+# Each build goes in its own folder and `current` is switched in one step, so
+# a visitor never gets half an update. The three newest builds are kept;
+# `mainframe-phone-update --rollback` goes back to the one before.
+set -euo pipefail
+
+SOURCE="${MAINFRAME_PHONE_SOURCE:-https://github.com/MCMXCVI-2/reminder-installer.git}"
+BRANCH="phone-site"
+BASE="/var/www/mainframe-phone"
+CHECKOUT="$BASE/checkout"
+RELEASES="$BASE/releases"
+
+log() { echo "mainframe-phone-update: $*"; }
+
+switch_to() {
+  ln -sfn "$1" "$BASE/current.new"
+  mv -Tf "$BASE/current.new" "$BASE/current"
+}
+
+mkdir -p "$RELEASES"
+
+if [ "${1:-}" = "--rollback" ]; then
+  current="$(readlink -f "$BASE/current" || true)"
+  previous="$(ls -1dt "$RELEASES"/*/ 2>/dev/null | sed 's:/$::' | grep -vx "$current" | head -n 1 || true)"
+  [ -n "$previous" ] || { log "no earlier build to go back to"; exit 1; }
+  switch_to "$previous"
+  # Stay on it: updates pause until the pin is removed.
+  touch "$BASE/pinned"
+  log "rolled back to $(basename "$previous"); remove $BASE/pinned to take new builds again"
+  exit 0
+fi
+
+if [ -e "$BASE/pinned" ]; then
+  exit 0
+fi
+
+if [ ! -d "$CHECKOUT/.git" ]; then
+  git init -q "$CHECKOUT"
+  git -C "$CHECKOUT" remote add origin "$SOURCE"
+fi
+git -C "$CHECKOUT" remote set-url origin "$SOURCE"
+
+git -C "$CHECKOUT" fetch -q --depth 1 origin "$BRANCH"
+latest="$(git -C "$CHECKOUT" rev-parse FETCH_HEAD)"
+dest="$RELEASES/$latest"
+
+if [ "$(readlink -f "$BASE/current" || true)" = "$dest" ]; then
+  exit 0
+fi
+
+if [ ! -f "$dest/index.html" ]; then
+  rm -rf "$dest.tmp"
+  mkdir -p "$dest.tmp"
+  git -C "$CHECKOUT" archive FETCH_HEAD site | tar -x --strip-components=1 -C "$dest.tmp"
+  # Never switch to a broken build.
+  for f in index.html sw.js manifest.webmanifest; do
+    [ -s "$dest.tmp/$f" ] || { log "build $latest has no $f; staying on the current one"; rm -rf "$dest.tmp"; exit 1; }
+  done
+  mv "$dest.tmp" "$dest"
+fi
+
+switch_to "$dest"
+log "now serving build $latest ($(git -C "$CHECKOUT" log -1 --format=%s FETCH_HEAD))"
+
+# Keep the three newest builds, for a quick rollback.
+ls -1dt "$RELEASES"/*/ | tail -n +4 | xargs -r rm -rf

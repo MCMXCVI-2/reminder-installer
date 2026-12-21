@@ -1,0 +1,23 @@
+{
+  "name": "Mainframe",
+  "short_name": "Mainframe",
+  "description": "Your Mainframe tasks, Waiting on, notes and stock codes on your phone.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1c1c1c",
+  "theme_color": "#1e1b4b",
+  "lang": "en-GB",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Today", "url": "/#/tasks", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Waiting on", "url": "/#/waiting", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Stock codes", "url": "/#/stock", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1E1B4B"/>
+      <stop offset="1" stop-color="#0B1026"/>
+    </linearGradient>
+    <linearGradient id="m" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#C084FC"/>
+      <stop offset="0.5" stop-color="#818CF8"/>
+      <stop offset="1" stop-color="#22D3EE"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#A78BFA" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#22D3EE" stop-opacity="0.9"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="26"/>
+    </filter>
+    <clipPath id="clip"><rect x="48" y="48" width="928" height="928" rx="216"/></clipPath>
+  </defs>
+  <rect x="48" y="48" width="928" height="928" rx="216" fill="url(#bg)"/>
+  <g clip-path="url(#clip)" stroke="#fff" stroke-opacity="0.06" stroke-width="10">
+    <path d="M48 250H976M48 370H976M48 490H976M48 610H976M48 730H976M48 850H976"/>
+  </g>
+  <rect x="62" y="62" width="900" height="900" rx="204" fill="none" stroke="url(#rim)" stroke-width="20"/>
+  <path d="M290 720V300L512 548L734 300V720" fill="none" stroke="url(#m)" stroke-width="104" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)" opacity="0.85"/>
+  <path d="M290 720V300L512 548L734 300V720" fill="none" stroke="url(#m)" stroke-width="104" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="512" cy="728" r="46" fill="#5EEAD4" filter="url(#glow)"/>
+  <circle cx="512" cy="728" r="40" fill="#99F6E4"/>
+</svg>
